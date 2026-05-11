@@ -5,7 +5,7 @@ import java.util.Comparator;
 public class ByteUtils {
     /**
      * Compares primitive Byte Arrays.
-     * It uses unsigned binary comparation; so the byte with negative value is always higher than byte with non-negative value.
+     * It uses unsigned binary comparison; so the byte with negative value is always higher than byte with non-negative value.
      */
     public static final Comparator<byte[]> BYTE_ARRAY_COMPARATOR = (o1, o2) -> compare(o1, o2);
 
