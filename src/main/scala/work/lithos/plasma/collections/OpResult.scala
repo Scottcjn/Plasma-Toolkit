@@ -2,15 +2,12 @@ package work.lithos.plasma.collections
 
 
 import org.ergoplatform.appkit.{ErgoType, ErgoValue}
-import org.ergoplatform.sdk.JavaHelpers.JByteRType
-import org.ergoplatform.sdk.JavaHelpers.UniversalConverter
-import sigma.Colls
-import sigma.Coll
+import org.ergoplatform.appkit.scalaapi
+import sigma.{Coll, Colls}
 import work.lithos.plasma.ByteConversion
 
-import java.lang
 import scala.util.Try
-import org.ergoplatform.appkit.scalaapi.Iso
+
 
 /**
  * A wrapper class that holds the result of applying an operation on a certain key or key-value pair.
@@ -20,7 +17,7 @@ import org.ergoplatform.appkit.scalaapi.Iso
  * @tparam V The Value associated with the `PlasmaMap` that the operation was performed on
  */
 case class OpResult[V](tryOp: Try[Option[V]])(implicit converter: ByteConversion[V]) {
-  lazy val ergoType: ErgoType[java.lang.Byte] = ErgoType.byteType()
+  lazy val ergoType: ErgoType[Byte] = scalaapi.scalaByteType
 
   /**
    * Shorthand for opResult.tryOp.get.get
@@ -30,10 +27,9 @@ case class OpResult[V](tryOp: Try[Option[V]])(implicit converter: ByteConversion
    */
   def get: V = tryOp.get.get
 
-  def ergoValue: ErgoValue[Coll[java.lang.Byte]] = {
+  def ergoValue: ErgoValue[Coll[Byte]] = {
     ErgoValue.of(Colls.fromArray(
       converter.convertToBytes(tryOp.getOrElse(throw new NoResultException).getOrElse(throw new NoResultException)))
-      .map(Iso.isoByte.toJava)
       , ergoType)
   }
 

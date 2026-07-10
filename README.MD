@@ -140,7 +140,7 @@ import work.lithos.plasma.ByteConversion.convertsLongKey
 import java.io.File
 
 val ldbStore = new LDBVersionedStore(new File("./level"), 10)
-val avlStorage = new VersionedLDBAVLStorage[Digest32](ldbStore, PlasmaParameters.default.toNodeParams)(Blake2b256)
+val avlStorage = new VersionedLDBAVLStorage[Digest32](ldbStore, PlasmaParameters.default.toAvlTreeParameters)(Blake2b256)
 val localMap = new LocalPlasmaMap[Long, Values.ErgoTree](avlStorage, AvlTreeFlags.AllOperationsAllowed, PlasmaParameters.default)
 ```
 
@@ -175,7 +175,7 @@ import work.lithos.plasma.ByteConversion.convertsLongKey
 import java.io.File
 
 val ldbStore = new LDBVersionedStore(new File("./level"), 10)
-val avlStorage = new VersionedLDBAVLStorage[Digest32](ldbStore, PlasmaParameters.default.toNodeParams)(Blake2b256)
+val avlStorage = new VersionedLDBAVLStorage[Digest32](ldbStore, PlasmaParameters.default.toAvlTreeParameters)(Blake2b256)
 val proxyMap = new ProxyPlasmaMap[ErgoId, Long](avlStorage, AvlTreeFlags.AllOperationsAllowed, PlasmaParameters.default)
 val ergopadId: ErgoId = ErgoId.create("d71693c49a84fbbecd4908c94813b46514b18b67a99952dc1e6e4791556de413")
 val tokenDataErgoPad: Seq[(ErgoId, Long)] = Seq(ergopadId -> 100L)
