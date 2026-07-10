@@ -1,7 +1,7 @@
 package work.lithos.plasma.collections
 
 
-import scorex.crypto.authds.avltree.batch.{BatchAVLProver, Insert, Lookup, PersistentBatchAVLProver, Remove, Update, VersionedAVLStorage}
+import scorex.crypto.authds.avltree.batch.{BatchAVLProver, Insert, InsertOrUpdate, Lookup, PersistentBatchAVLProver, Remove, Update, VersionedAVLStorage}
 import scorex.crypto.authds.{ADKey, ADValue}
 import scorex.crypto.hash.{Blake2b256, Digest32}
 import sigma.data.AvlTreeFlags
@@ -13,13 +13,14 @@ import java.io.File
 /**
  * The `LocalPlasmaMap` represents an AVL Tree stored in a local persistent database. You can use `LocalPlasmaMap`'s to
  * keep track of a state after the process has already ended.
- * @param store The VersionedAVLStorage used to persist the AVL state. Must use a 32-byte digest.
+ * @param store The VersionedAVLStorage used to persist the AVL state. Must follow same parameters as
+ *              StateTreeParameters and the corresponding PlasmaParameters.default() (32 byte keys, No value size,
+ *              and 32 byte label size)
  * @param flags AvlTreeFlags associated with this PlasmaMap
- * @param params PlasmaParameters used to apply certain settings to this PlasmaMap
  * @tparam K the Key type associated with this PlasmaMap
  * @tparam V the Value type associated with this PlasmaMap
  */
-class LocalPlasmaMap[K, V](store: VersionedAVLStorage[Digest32], override val flags: AvlTreeFlags, override val params: PlasmaParameters)
+class LocalPlasmaMap[K, V](store: VersionedAVLStorage[Digest32], override val flags: AvlTreeFlags)
                           (implicit val convertKey: ByteConversion[K], convertVal: ByteConversion[V]) extends LocalPlasmaBase[K, V]{
   override val storage: VersionedAVLStorage[Digest32] = store
 
@@ -77,6 +78,19 @@ class LocalPlasmaMap[K, V](store: VersionedAVLStorage[Digest32], override val fl
     ProvenResult(response, Proof(proof))
   }
 
+  override def insertOrUpdate(keyVals: (K, V)*): ProvenResult[V] = {
+    val response = keyVals
+      .map(kv =>
+        OpResult (
+          prover.performOneOperation(InsertOrUpdate(convertKey.toADKey(kv._1), convertVal.toADVal(kv._2)))
+            .map(o => o.map(v => convertVal.convertFromBytes(v)))
+        )
+      )
+
+    val proof = prover.generateProofAndUpdateStorage()
+    ProvenResult(response, Proof(proof))
+  }
+
 
   /**
    * Get the key-values currently associated with this PlasmaMap from persistent storage.
@@ -96,8 +110,8 @@ class LocalPlasmaMap[K, V](store: VersionedAVLStorage[Digest32], override val fl
 }
 
 object LocalPlasmaMap {
-  def apply[K, V](store: VersionedAVLStorage[Digest32], flags: AvlTreeFlags, params: PlasmaParameters)
+  def apply[K, V](store: VersionedAVLStorage[Digest32], flags: AvlTreeFlags)
   (implicit convertKey: ByteConversion[K], convertVal: ByteConversion[V]): LocalPlasmaMap[K, V] = {
-      new LocalPlasmaMap[K, V](store, flags, params)
+      new LocalPlasmaMap[K, V](store, flags)
   }
 }

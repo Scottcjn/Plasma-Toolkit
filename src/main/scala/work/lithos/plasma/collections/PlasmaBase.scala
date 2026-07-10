@@ -41,6 +41,8 @@ trait PlasmaBase[K, V] {
 
   def lookUp(keys: K*): ProvenResult[V]
 
+  def insertOrUpdate(keyVals: (K, V)*): ProvenResult[V]
+
   def digest = prover.digest
 
   override def toString: String = Hex.toHexString(digest).toLowerCase

@@ -19,24 +19,24 @@ import scala.jdk.CollectionConverters.seqAsJavaListConverter
 import scala.util.Try
 
 class ProxyMapSuite extends AnyFunSuite {
-  var swayStore: LDBVersionedStore = _
-  var avlStorage: VersionedLDBAVLStorage[Digest32] = _
-  var map: ProxyPlasmaMap[Long, TestLong] = _
-  var lookUpBox: InputBox = _
-  var digestString: String = _
+  private var swayStore: LDBVersionedStore = _
+  private var avlStorage: VersionedLDBAVLStorage = _
+  private var map: ProxyPlasmaMap[Long, TestLong] = _
+  private var lookUpBox: InputBox = _
+  private var digestString: String = _
 
 
   test("Create ProxyPlasmaMap") {
     println("Creating ProxyPlasmaMap")
     swayStore = new LDBVersionedStore(FileHelper.getRandomTempDir, 10)
-    avlStorage = new VersionedLDBAVLStorage[Digest32](swayStore, PlasmaParameters.default.toNodeParams)(Blake2b256)
-    map = new ProxyPlasmaMap[Long, TestLong]( avlStorage, AvlTreeFlags.AllOperationsAllowed, PlasmaParameters.default)
+    avlStorage = new VersionedLDBAVLStorage(swayStore)
+    map = new ProxyPlasmaMap[Long, TestLong]( avlStorage, AvlTreeFlags.AllOperationsAllowed)
     println(s"Digest ${Hex.toHexString(map.digest)}")
   }
 
   test("Throw exception when uninitiated"){
     println("Checking that map is uninitiated")
-    require(Try(map.insert(mockData: _*)).isFailure, "Uninitiated map did not throw exception!")
+    assert(Try(map.insert(mockData: _*)).isFailure, "Uninitiated map did not throw exception!")
   }
 
   test("Initiate map"){
@@ -53,7 +53,7 @@ class ProxyMapSuite extends AnyFunSuite {
    // println(s"Manifest: ${localMap.toPlasmaMap.makeManifest.toHexString}")
     println(s"Persistent Tree height: ${map.prover.height}")
     println(s"Temporary Tree height: ${map.getTempMap.get.prover.rootNodeHeight}")
-    require(Hex.toHexString(map.localMap.digest) != Hex.toHexString(map.getTempMap.get.digest), "Digests were equal despite" +
+    assert(Hex.toHexString(map.localMap.digest) != Hex.toHexString(map.getTempMap.get.digest), "Digests were equal despite" +
       " not un-committed changes!")
   }
 
@@ -63,13 +63,13 @@ class ProxyMapSuite extends AnyFunSuite {
     map.commitChanges()
     println(s"Persistent Digest: ${Hex.toHexString(map.digest)}")
     println(s"Temporary Digest: ${Hex.toHexString(tempDigest)}")
-    require(Hex.toHexString(map.digest) == Hex.toHexString(tempDigest), "Digests were not equal despite" +
+    assert(Hex.toHexString(map.digest) == Hex.toHexString(tempDigest), "Digests were not equal despite" +
       " not committing changes!")
   }
 
   test("Validate that temp map was destroyed"){
     println("Validating temp map was destroyed")
-    require(map.getTempMap.isEmpty, "Temp map was not destroyed after committing changes!")
+    assert(map.getTempMap.isEmpty, "Temp map was not destroyed after committing changes!")
   }
 
   test("Re-initiate map"){
@@ -77,7 +77,7 @@ class ProxyMapSuite extends AnyFunSuite {
     map.initiate()
     println(s"Persistent Digest: ${Hex.toHexString(map.digest)}")
     println(s"Temporary Digest: ${Hex.toHexString(map.getTempMap.get.digest)}")
-    require(map.getTempMap.get.toString == map.toString, "Re-initiated map did not have correct digest")
+    assert(map.getTempMap.get.toString == map.toString, "Re-initiated map did not have correct digest")
   }
 
   test("Update map"){
@@ -105,8 +105,8 @@ class ProxyMapSuite extends AnyFunSuite {
     println(s"Temporary Digest: ${Hex.toHexString(map.getTempMap.get.digest)}")
     println(s"Post-Update Digest: ${digestString}")
 
-    require(digestString == Hex.toHexString(map.localMap.digest), "Persistent digest did not match update digest!")
-    require(map.getTempMap.isDefined, "Temporary map was destroyed after committing one change!")
+    assert(digestString == Hex.toHexString(map.localMap.digest), "Persistent digest did not match update digest!")
+    assert(map.getTempMap.isDefined, "Temporary map was destroyed after committing one change!")
   }
 
   test("Drop insert changes by destroying temp map"){
@@ -115,25 +115,46 @@ class ProxyMapSuite extends AnyFunSuite {
     println(s"Persistent Digest: ${Hex.toHexString(map.digest)}")
     println(s"Post-Update Digest: ${digestString}")
 
-    require(map.toString == digestString, "Digest changed despite dropping changes!")
+    assert(map.toString == digestString, "Digest changed despite dropping changes!")
   }
 
   test("Ensure temp map is destroyed"){
     println("Validating that temporary map is destroyed")
-    require(map.getTempMap.isEmpty, "Temp map not destroyed despite dropping changes")
+    assert(map.getTempMap.isEmpty, "Temp map not destroyed despite dropping changes")
   }
 
-//  test("Convert to PlasmaMap"){
-//    val map = localMap.toPlasmaMap
-//    val manifest = map.getManifest(255)
-//    println(s"Digest: ${manifest.digestString}")
-//    val manString = manifest.toHexStrings
-//    println(s"Manifest: ${manString._1}")
-//
-//    for(s <- manString._2) println(s"SubTree: ${s}")
-//
-//    println(s"Num subtrees: ${manString._2.length}")
-//  }
+  test("Check InsertOrUpdate with original values"){
+    map.initiate()
+    println("Applying InsertOrUpdate for original data in map")
+    val updates = mockData.slice(0, 100)
+    map.insertOrUpdate(updates: _*)
+    digestString = map.getTempMap.get.toString
+    println(s"Persistent Digest: ${Hex.toHexString(map.digest)}")
+    println(s"Temporary Digest: ${Hex.toHexString(map.getTempMap.get.digest)}")
+    map.commitNextOperation()
+  }
+
+  test("Check InsertOrUpdate with new values"){
+
+    println("Applying InsertOrUpdate for updated data in map")
+    val updates = mockData.slice(0, 100).map(m => m._1 -> m._2.copy(i = m._2.i + 1))
+    map.insertOrUpdate(updates: _*)
+    digestString = map.getTempMap.get.toString
+    println(s"Persistent Digest: ${Hex.toHexString(map.digest)}")
+    println(s"Temporary Digest: ${Hex.toHexString(map.getTempMap.get.digest)}")
+    map.commitNextOperation()
+  }
+
+  test("Check InsertOrUpdate with old values and additional values"){
+
+    println("Applying InsertOrUpdate for updated data in map")
+    val updates = mockData.slice(0, 200)
+    map.insertOrUpdate(updates: _*)
+    digestString = map.getTempMap.get.toString
+    println(s"Persistent Digest: ${Hex.toHexString(map.digest)}")
+    println(s"Temporary Digest: ${Hex.toHexString(map.getTempMap.get.digest)}")
+    map.commitNextOperation()
+  }
 
 
 }

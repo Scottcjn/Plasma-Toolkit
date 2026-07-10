@@ -11,6 +11,7 @@ import org.scalatest.funsuite.AnyFunSuite
 import scorex.crypto.authds.avltree.batch.VersionedLDBAVLStorage
 import scorex.crypto.hash.{Blake2b256, Digest32}
 import scorex.db.LDBVersionedStore
+import sigma.ast.ErgoTree
 import sigma.data.AvlTreeFlags
 import work.lithos.plasma.{ByteConversion, PlasmaParameters}
 import work.lithos.plasma.collections.PlasmaMap
@@ -18,13 +19,11 @@ import work.lithos.plasma.collections.PlasmaMap
 import java.io.File
 import scala.collection.immutable
 import scala.jdk.CollectionConverters.seqAsJavaListConverter
-import sigma.ast.ErgoTree
+
 
 class PlasmaMapLevelDBSuite extends AnyFunSuite {
-  var swayStore: LDBVersionedStore = _
-  var avlStorage: VersionedLDBAVLStorage[Digest32] = _
-  var map: PlasmaMap[Long, TestLong] = _
-  var lookUpBox: InputBox = _
+
+  private var map: PlasmaMap[Long, TestLong] = _
 
 
 
@@ -38,23 +37,9 @@ class PlasmaMapLevelDBSuite extends AnyFunSuite {
     val result = map.insert(mockData: _*)
 
     println(s"Result: ${result}")
-   // println(s"Proof: ${result.proof}")
     println(s"Digest: ${Hex.toHexString(map.digest)}")
-   // println(s"Manifest: ${localMap.toPlasmaMap.makeManifest.toHexString}")
     println(s"Tree height: ${map.prover.rootNodeHeight}")
   }
-
-//  test("Convert to PlasmaMap"){
-//    val map = localMap.toPlasmaMap
-//    val manifest = map.getManifest(255)
-//    println(s"Digest: ${manifest.digestString}")
-//    val manString = manifest.toHexStrings
-//    println(s"Manifest: ${manString._1}")
-//
-//    for(s <- manString._2) println(s"SubTree: ${s}")
-//
-//    println(s"Num subtrees: ${manString._2.length}")
-//  }
 
   test("lookup id 1") {
         val result = map.lookUp(mockData.head._1)

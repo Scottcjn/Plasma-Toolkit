@@ -1,7 +1,6 @@
 package work.lithos.plasma.collections
 
-import Operations.{BatchOperation, DeleteBatch, InsertBatch, LookupBatch, UpdateBatch}
-
+import Operations.{BatchOperation, DeleteBatch, InsertBatch, InsertOrUpdateBatch, LookupBatch, UpdateBatch}
 import org.bouncycastle.util.encoders.Hex
 import scorex.crypto.authds.ADDigest
 import scorex.crypto.authds.avltree.batch._
@@ -24,7 +23,7 @@ import scala.util.Try
  * @tparam K the Key type associated with this PlasmaMap
  * @tparam V the Value type associated with this PlasmaMap
  */
-class ProxyPlasmaMap[K, V](store: VersionedAVLStorage[Digest32], override val flags: AvlTreeFlags, override val params: PlasmaParameters)
+class ProxyPlasmaMap[K, V](store: VersionedAVLStorage[Digest32], override val flags: AvlTreeFlags)
                           (implicit val convertKey: ByteConversion[K], convertVal: ByteConversion[V]) extends LocalPlasmaBase[K, V]{
   override val storage: VersionedAVLStorage[Digest32] = store
 
@@ -34,7 +33,7 @@ class ProxyPlasmaMap[K, V](store: VersionedAVLStorage[Digest32], override val fl
   /**
    * Get the underlying LocalPlasmaMap from this Proxy
    */
-  val localMap: LocalPlasmaMap[K, V] = new LocalPlasmaMap[K, V](store, flags, params)
+  val localMap: LocalPlasmaMap[K, V] = new LocalPlasmaMap[K, V](store, flags)
   private val opQueue: mutable.Queue[BatchOperation[K, V]] = mutable.Queue.empty[BatchOperation[K, V]]
 
   override val prover: PersistentBatchAVLProver[Digest32, Blake2b256.type] = localMap.prover
@@ -126,6 +125,24 @@ class ProxyPlasmaMap[K, V](store: VersionedAVLStorage[Digest32], override val fl
     val proof = mapProver.generateProof()
     ProvenResult(response, Proof(proof))
   }
+  /**
+     Apply insertOrUpdates to the temporary tree
+   * @param keyVals Key-Value pairs to insertOrUpdate
+   * @return ProvenResult of insertOrUpdate
+   */
+  override def insertOrUpdate(keyVals: (K, V)*): ProvenResult[V] = {
+    val mapProver = tempMap.map(_.prover).getOrElse(throw new UninitiatedProxyException)
+    val response = keyVals
+      .map(kv =>
+        OpResult (
+          mapProver.performOneOperation(InsertOrUpdate(convertKey.toADKey(kv._1), convertVal.toADVal(kv._2)))
+            .map(o => o.map(v => convertVal.convertFromBytes(v)))
+        )
+      )
+    opQueue.enqueue(InsertBatch(keyVals))
+    val proof = mapProver.generateProof()
+    ProvenResult(response, Proof(proof))
+  }
 
   def localLookUp(keys: K*): ProvenResult[V] = {
     localMap.lookUp(keys: _*)
@@ -160,10 +177,11 @@ class ProxyPlasmaMap[K, V](store: VersionedAVLStorage[Digest32], override val fl
 
   private def performBatchOp(op: BatchOperation[K, V]): ProvenResult[V] = {
     op match {
-      case InsertBatch(keyVals) => localMap.insert(keyVals: _*)
-      case UpdateBatch(keyVals) => localMap.update(keyVals: _*)
-      case LookupBatch(keys) =>    localMap.lookUp(keys: _*)
-      case DeleteBatch(keys) =>    localMap.delete(keys: _*)
+      case InsertBatch(keyVals) =>          localMap.insert(keyVals: _*)
+      case UpdateBatch(keyVals) =>          localMap.update(keyVals: _*)
+      case LookupBatch(keys) =>             localMap.lookUp(keys: _*)
+      case DeleteBatch(keys) =>             localMap.delete(keys: _*)
+      case InsertOrUpdateBatch(keyVals) =>  localMap.insertOrUpdate(keyVals: _*)
     }
   }
 
@@ -212,8 +230,8 @@ class ProxyPlasmaMap[K, V](store: VersionedAVLStorage[Digest32], override val fl
 }
 
 object ProxyPlasmaMap {
-    def apply[K, V](store: VersionedAVLStorage[Digest32], flags: AvlTreeFlags, params: PlasmaParameters)
+    def apply[K, V](store: VersionedAVLStorage[Digest32], flags: AvlTreeFlags)
                    (implicit convertKey: ByteConversion[K], convertVal: ByteConversion[V]): ProxyPlasmaMap[K, V] = {
-      new ProxyPlasmaMap[K, V](store, flags, params)
+      new ProxyPlasmaMap[K, V](store, flags)
     }
 }

@@ -28,7 +28,7 @@ trait LocalPlasmaBase[K, V] {
   val prover: PersistentBatchAVLProver[Digest32, Blake2b256.type ]
   val storage:  VersionedAVLStorage[Digest32]
   val flags:    AvlTreeFlags
-  val params: PlasmaParameters
+  protected val params: PlasmaParameters = PlasmaParameters.default
   lazy val ergoType: ErgoType[AvlTree] = ErgoType.avlTreeType()
 
   def ergoAVLData:    AvlTreeData = AvlTreeData(Colls.fromArray(digest), flags, params.keySize , params.valueSizeOpt)
@@ -45,6 +45,8 @@ trait LocalPlasmaBase[K, V] {
   def delete(keys: K*): ProvenResult[V]
 
   def lookUp(keys: K*): ProvenResult[V]
+
+  def insertOrUpdate(keyVals: (K, V)*): ProvenResult[V]
 
   def digest: ADDigest = prover.digest
 
