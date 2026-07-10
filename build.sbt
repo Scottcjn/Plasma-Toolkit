@@ -29,8 +29,9 @@ libraryDependencies ++= Seq(
 resolvers ++= Seq(
   "Sonatype Releases" at "https://oss.sonatype.org/content/repositories/releases/",
   "SonaType" at "https://oss.sonatype.org/content/groups/public",
-  "Sonatype Snapshots" at "https://oss.sonatype.org/content/repositories/snapshots/",
-  "Bintray" at "https://jcenter.bintray.com/"
+  "Repo for leveldbjni-all" at "https://gitlab.com/api/v4/projects/61211221/packages/maven",
+  "Typesafe maven releases" at "https://dl.bintray.com/typesafe/maven-releases/",
+  "Sonatype Snapshots" at "https://oss.sonatype.org/content/repositories/snapshots/"
 )
 
 
