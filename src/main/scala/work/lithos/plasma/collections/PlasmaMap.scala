@@ -144,4 +144,23 @@ object PlasmaMap {
                  (implicit convertKey: ByteConversion[K], convertVal: ByteConversion[V]): PlasmaMap[K, V] = {
     new PlasmaMap[K, V](flags, params)
   }
+
+  /**
+   * Create an empty PlasmaMap using byte arrays, default parameters and given flag settings.
+   * @param flags AvlTreeFlags to pass for creation.
+   * @return Newly formed and empty `PlasmaMap[Array[Byte], Array[Byte]]` with `PlasmaParameters.default` params
+   *         and given flags
+   */
+  def empty(flags: AvlTreeFlags): PlasmaMap[Array[Byte], Array[Byte]] = {
+    new PlasmaMap[Array[Byte], Array[Byte]](flags, PlasmaParameters.default)
+  }
+
+  /**
+   * Create an empty PlasmaMap using byte arrays and with default parameters and flags
+   * @return Newly formed and empty `PlasmaMap[Array[Byte], Array[Byte]]` with `PlasmaParameters.default` params
+   *         and AllOperationsAllowed flag
+   */
+  def empty: PlasmaMap[Array[Byte], Array[Byte]] = {
+    new PlasmaMap[Array[Byte], Array[Byte]](AvlTreeFlags.AllOperationsAllowed, PlasmaParameters.default)
+  }
 }
