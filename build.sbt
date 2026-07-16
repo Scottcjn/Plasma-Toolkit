@@ -3,14 +3,14 @@ import xerial.sbt.Sonatype.GitHubHosting
 
 name := "plasma-toolkit"
 organization := "io.github.k-singh"
-version := "1.1.0-SNAPSHOT"
+version := "1.1.0"
 
 scalaVersion := "2.12.20"
-ThisBuild / version      := "1.1.0-SNAPSHOT"
+ThisBuild / version      := "1.1.0"
 libraryDependencies ++= Seq(
   "org.scorexfoundation" %% "sigma-state" % "6.0.2",
   "org.ergoplatform" %% "ergo-wallet" % "6.0.0",
-
+  "org.ergoplatform" %% "ergo-appkit" % "6.0.0",
   "org.scalatest" %% "scalatest" % "3.2.14" % "test",
   "com.squareup.okhttp3" % "okhttp" % "3.12.0",
   "com.google.code.findbugs" % "jsr305" % "3.0.2",
