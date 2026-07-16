@@ -90,8 +90,24 @@ class PlasmaMap[K, V](override val flags: AvlTreeFlags, override val params: Pla
     ProvenResult(response, Proof(proof))
   }
 
+  override def insertOrUpdate(keyVals: (K, V)*): ProvenResult[V] = {
+    val response = keyVals
+      .map(kv =>
+        OpResult (
+          prover.performOneOperation(InsertOrUpdate(convertKey.toADKey(kv._1), convertVal.toADVal(kv._2)))
+            .map(o => o.map(v => convertVal.convertFromBytes(v)))
+        )
+      )
+
+    val proof = prover.generateProof()
+    ProvenResult(response, Proof(proof))
+  }
+
   /**
    * Load this PlasmaMap with the key-values associated with the given Manifest
+   *
+   * NOTE: You MUST call prover.generateProof() on this PlasmaMap after calling this method in order
+   * to ensure identical proofs and digests
    * @return This PlasmaMap, with its underlying AVL Tree modified and reconstructed using the Manifest
    */
   def loadManifest(manifest: Manifest): PlasmaMap[K, V] = {
@@ -115,6 +131,10 @@ class PlasmaMap[K, V](override val flags: AvlTreeFlags, override val params: Pla
   def copy(optFlags: Option[AvlTreeFlags] = None, optParams: Option[PlasmaParameters] = None): PlasmaMap[K, V] = {
     val treeCopy = new PlasmaMap[K, V](optFlags.getOrElse(flags), optParams.getOrElse(params))
     treeCopy.loadManifest(getManifest())
+    // NOTE: Calling prover.generateProof() is required in order to get duplicate proofs when comparing identical operations performed on a copy
+    // and an original PlasmaMap
+    treeCopy.prover.generateProof()
+    treeCopy
   }
 
 }
@@ -123,5 +143,24 @@ object PlasmaMap {
   def apply[K, V](flags: AvlTreeFlags, params: PlasmaParameters)
                  (implicit convertKey: ByteConversion[K], convertVal: ByteConversion[V]): PlasmaMap[K, V] = {
     new PlasmaMap[K, V](flags, params)
+  }
+
+  /**
+   * Create an empty PlasmaMap using byte arrays, default parameters and given flag settings.
+   * @param flags AvlTreeFlags to pass for creation.
+   * @return Newly formed and empty `PlasmaMap[Array[Byte], Array[Byte]]` with `PlasmaParameters.default` params
+   *         and given flags
+   */
+  def empty(flags: AvlTreeFlags): PlasmaMap[Array[Byte], Array[Byte]] = {
+    new PlasmaMap[Array[Byte], Array[Byte]](flags, PlasmaParameters.default)
+  }
+
+  /**
+   * Create an empty PlasmaMap using byte arrays and with default parameters and flags
+   * @return Newly formed and empty `PlasmaMap[Array[Byte], Array[Byte]]` with `PlasmaParameters.default` params
+   *         and AllOperationsAllowed flag
+   */
+  def empty: PlasmaMap[Array[Byte], Array[Byte]] = {
+    new PlasmaMap[Array[Byte], Array[Byte]](AvlTreeFlags.AllOperationsAllowed, PlasmaParameters.default)
   }
 }

@@ -3,20 +3,22 @@ import xerial.sbt.Sonatype.GitHubHosting
 
 name := "plasma-toolkit"
 organization := "io.github.k-singh"
-version := "1.0.1"
-//idePackagePrefix := Some("io.getblok.getblok_plasma")
-scalaVersion := "2.12.10"
-ThisBuild / version      := "1.0.1"
+version := "1.1.0"
+
+scalaVersion := "2.12.20"
+ThisBuild / version      := "1.1.0"
 libraryDependencies ++= Seq(
-  "org.ergoplatform" %% "ergo-appkit" % "1381ea75-SNAPSHOT",
-  "org.scalatest" %% "scalatest" % "3.2.12" % "test",
-  "io.swaydb" %% "swaydb" % "0.16.2",
-  "io.swaydb" %% "boopickle" % "0.16.2",
-  "org.scalatest" %% "scalatest" % "3.1.1" % "test",
-  "org.scalacheck" %% "scalacheck" % "1.14.3" % "test",
-  "org.scalatestplus" %% "scalatestplus-scalacheck" % "3.1.0.0-RC2" % Test,
-  "com.storm-enroute" %% "scalameter" % "0.9" % "test",
-  "org.slf4j" % "slf4j-jdk14" % "2.0.5",
+  "org.scorexfoundation" %% "sigma-state" % "6.0.2",
+  "org.ergoplatform" %% "ergo-wallet" % "6.0.0",
+  "org.ergoplatform" %% "ergo-appkit" % "6.0.0",
+  "org.scalatest" %% "scalatest" % "3.2.14" % "test",
+  "com.squareup.okhttp3" % "okhttp" % "3.12.0",
+  "com.google.code.findbugs" % "jsr305" % "3.0.2",
+  "io.gsonfire" % "gson-fire" % "1.8.3" % "compile",
+  "io.swagger.core.v3" % "swagger-annotations" % "2.0.0",
+  "com.squareup.retrofit2" % "retrofit" % "2.6.2",
+  "com.squareup.retrofit2" % "converter-scalars" % "2.6.2",
+  "com.squareup.retrofit2" % "converter-gson" % "2.6.2"
 )
 libraryDependencies ++= Seq(
   "javax.xml.bind" % "jaxb-api" % "2.4.0-b180830.0359",
@@ -27,9 +29,11 @@ libraryDependencies ++= Seq(
 resolvers ++= Seq(
   "Sonatype Releases" at "https://oss.sonatype.org/content/repositories/releases/",
   "SonaType" at "https://oss.sonatype.org/content/groups/public",
-  "Sonatype Snapshots" at "https://oss.sonatype.org/content/repositories/snapshots/",
-  "Bintray" at "https://jcenter.bintray.com/"
+  "Repo for leveldbjni-all" at "https://gitlab.com/api/v4/projects/61211221/packages/maven",
+  "Typesafe maven releases" at "https://dl.bintray.com/typesafe/maven-releases/",
+  "Sonatype Snapshots" at "https://oss.sonatype.org/content/repositories/snapshots/"
 )
+
 
 
 assemblyMergeStrategy in assembly := {
@@ -46,3 +50,4 @@ assemblyMergeStrategy in assembly := {
 
 assemblyJarName in assembly := s"plasma-${version.value}.jar"
 assemblyOutputPath in assembly := file(s"./plasma-${version.value}.jar/")
+

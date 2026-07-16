@@ -3,18 +3,16 @@ package work.lithos.plasma
 import com.google.common.primitives.Longs
 import org.ergoplatform.appkit._
 import org.ergoplatform.appkit.impl.ErgoTreeContract
-import org.ergoplatform.sdk.JavaHelpers.JByteRType
-import org.ergoplatform.sdk.{ErgoId}
+
+import org.ergoplatform.sdk.ErgoId
 import org.slf4j.{Logger, LoggerFactory}
 import scorex.crypto.authds.ADKey
 import sigma.Colls
 import sigma.Coll
 import sigma.AvlTree
 import supertagged.@@
-
-import scala.collection.mutable.ArrayBuffer
+import org.ergoplatform.appkit.scalaapi
 import scala.util.Random
-import org.ergoplatform.appkit.scalaapi.Iso
 
 package object other_tests {
   val ergoClient: ErgoClient = RestApiErgoClient.create("http://159.65.11.55:9053/", NetworkType.MAINNET, "", RestApiErgoClient.defaultMainnetExplorerUrl)
@@ -36,7 +34,7 @@ package object other_tests {
     }
   }
 
-  def buildAVLBox(value: Long, key: Array[Byte], tree: ErgoValue[AvlTree], proof: ErgoValue[Coll[java.lang.Byte]]): InputBox = {
+  def buildAVLBox(value: Long, key: Array[Byte], tree: ErgoValue[AvlTree], proof: ErgoValue[Coll[Byte]]): InputBox = {
     ergoClient.execute{
       ctx =>
         val inputBox = ctx.newTxBuilder().outBoxBuilder()
@@ -49,13 +47,13 @@ package object other_tests {
     }
   }
 
-  def buildGetManyAVLBoxes(value: Long, keys: Seq[(Array[Byte], Array[Byte])], tree: ErgoValue[AvlTree], proof: ErgoValue[Coll[java.lang.Byte]]): Seq[InputBox] = {
+  def buildGetManyAVLBoxes(value: Long, keys: Seq[(Array[Byte], Array[Byte])], tree: ErgoValue[AvlTree], proof: ErgoValue[Coll[Byte]]): Seq[InputBox] = {
 
     ergoClient.execute{
       ctx =>
-        val ergoValue: ErgoValue[Coll[(Coll[java.lang.Byte], Coll[java.lang.Byte])]] =
-          ErgoValue.of(Colls.fromArray(keys.toArray.map(k => Colls.fromArray(k._1).map(Iso.isoByte.toJava) -> Colls.fromArray(k._2).map(Iso.isoByte.toJava))),
-          ErgoType.pairType(ErgoType.collType(ErgoType.byteType()), ErgoType.collType(ErgoType.byteType())))
+        val ergoValue: ErgoValue[Coll[(Coll[Byte], Coll[Byte])]] =
+          ErgoValue.of(Colls.fromArray(keys.toArray.map(k => Colls.fromArray(k._1) -> Colls.fromArray(k._2))),
+          ErgoType.pairType(ErgoType.collType(scalaapi.scalaByteType), ErgoType.collType(scalaapi.scalaByteType)))
         val avlBox = ctx.newTxBuilder().outBoxBuilder()
           .value(value / 2)
           .contract(getManyContract(ctx))

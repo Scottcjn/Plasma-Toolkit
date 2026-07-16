@@ -1,23 +1,21 @@
 package work.lithos.plasma.collections
 
 import org.bouncycastle.util.encoders.Hex
-
 import org.ergoplatform.appkit.{ErgoType, ErgoValue}
 import scorex.crypto.authds
-import sigma.Colls
-import sigma.Coll
+import org.ergoplatform.appkit.scalaapi._
+import sigma.{Coll, Colls}
 import supertagged.@@
 
-import java.lang
-
 /**
- * A Proof represents a the parts of the tree that were reconstructed during the operation. It may be used to mirror
+ * A Proof represents the parts of the tree that were reconstructed during the operation. It may be used to mirror
  * off-chain operations with their on-chain counterparts.
  * @param bytes Proof bytes
  */
 case class Proof(bytes: Array[Byte]){
-  lazy val ergoType: ErgoType[java.lang.Byte] = ErgoType.byteType()
-  def ergoValue: ErgoValue[Coll[java.lang.Byte]] = ErgoValue.of(bytes)
+
+  lazy val ergoType: ErgoType[Byte] = scalaByteType
+  def ergoValue: ErgoValue[Coll[Byte]] = ErgoValue.of(Colls.fromArray(bytes), ergoType)
 
   def toADProof: Array[Byte] @@ authds.SerializedAdProof.Tag = authds.SerializedAdProof @@ bytes
 

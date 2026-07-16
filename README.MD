@@ -6,6 +6,12 @@ Plasma itself. Plasma Toolkit uses the default versioned storage implementation 
 another **SwayDB** implementation in the work. This allows
 for distributed systems to keep track of the key-value pairs held in digests stored on-chain.
 
+## Usage
+To use Plasma-Toolkit in your project, add the following to your `build.sbt`
+```sbt
+libraryDependencies += "io.github.k-singh" %% "plasma-toolkit" % "1.1.0"
+```
+
 ## Details
 
 Creating and managing AVL Trees is greatly simplified when using the library. To create a normal,
@@ -19,6 +25,8 @@ import work.lithos.plasma.PlasmaParameters
 import work.lithos.plasma.collections.PlasmaMap
 // Plasma Map that uses ErgoId's as keys, and ErgoTrees as values
 val plasmaMap = new PlasmaMap[ErgoId, Values.ErgoTree](AvlTreeFlags.AllOperationsAllowed, PlasmaParameters.default)
+// Empty PlasmaMap with default flags, parameters, and using `Array[Byte]` KV types
+val emptyMap = PlasmaMap.empty
 ```
 
 All Plasma Maps use 32 byte digests and Blake2b256 hashing. Any class may be inserted into a Plasma Map
@@ -140,7 +148,7 @@ import work.lithos.plasma.ByteConversion.convertsLongKey
 import java.io.File
 
 val ldbStore = new LDBVersionedStore(new File("./level"), 10)
-val avlStorage = new VersionedLDBAVLStorage[Digest32](ldbStore, PlasmaParameters.default.toNodeParams)(Blake2b256)
+val avlStorage = new VersionedLDBAVLStorage[Digest32](ldbStore, PlasmaParameters.default.toAvlTreeParameters)(Blake2b256)
 val localMap = new LocalPlasmaMap[Long, Values.ErgoTree](avlStorage, AvlTreeFlags.AllOperationsAllowed, PlasmaParameters.default)
 ```
 
@@ -175,7 +183,7 @@ import work.lithos.plasma.ByteConversion.convertsLongKey
 import java.io.File
 
 val ldbStore = new LDBVersionedStore(new File("./level"), 10)
-val avlStorage = new VersionedLDBAVLStorage[Digest32](ldbStore, PlasmaParameters.default.toNodeParams)(Blake2b256)
+val avlStorage = new VersionedLDBAVLStorage[Digest32](ldbStore, PlasmaParameters.default.toAvlTreeParameters)(Blake2b256)
 val proxyMap = new ProxyPlasmaMap[ErgoId, Long](avlStorage, AvlTreeFlags.AllOperationsAllowed, PlasmaParameters.default)
 val ergopadId: ErgoId = ErgoId.create("d71693c49a84fbbecd4908c94813b46514b18b67a99952dc1e6e4791556de413")
 val tokenDataErgoPad: Seq[(ErgoId, Long)] = Seq(ergopadId -> 100L)

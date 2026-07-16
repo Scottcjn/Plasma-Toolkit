@@ -1,6 +1,6 @@
 package work.lithos.plasma
 
-import scorex.crypto.authds.avltree.batch.NodeParameters
+import scorex.crypto.authds.avltree.batch.AvlTreeParameters
 
 /**
  * Parameters that can be applied to a `PlasmaMap`
@@ -8,8 +8,8 @@ import scorex.crypto.authds.avltree.batch.NodeParameters
  * @param valueSizeOpt Optional value size to set for the `PlasmaMap`
  */
 case class PlasmaParameters(keySize: Int, valueSizeOpt: Option[Int]){
-  def toNodeParams: NodeParameters = {
-    NodeParameters(keySize, valueSizeOpt, keySize)
+  def toAvlTreeParameters: AvlTreeParameters = {
+    AvlTreeParameters(keySize, valueSizeOpt, keySize)
   }
 }
 

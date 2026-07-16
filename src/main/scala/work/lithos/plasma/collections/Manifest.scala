@@ -49,6 +49,7 @@ object Manifest {
    * @param subtreeStrings A sequence of hexadecimal strings representing the subtrees associated with the Manifest
    * @return A new Manifest created from the given string representations
    */
+  @deprecated
   def fromHexStrings(digestString: String, manifestString: String, subtreeStrings: Seq[String]): Manifest = {
     val digestBytes   = Hex.decode(digestString)
     val manifestBytes = Hex.decode(manifestString)
