@@ -163,7 +163,7 @@ class ProxyPlasmaMap[K, V](store: VersionedAVLStorage[Digest32], override val fl
     require(map.toString == localMap.toString, s"Temporary digest ${map.toString} and local digest ${localMap.toString} were not the same, was storage" +
       " modified by a separate process?")
     tempMap = None
-    resultBuffer
+    resultBuffer.toSeq
   }
 
   /**

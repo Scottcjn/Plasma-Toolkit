@@ -5,7 +5,11 @@ name := "plasma-toolkit"
 organization := "io.github.k-singh"
 version := "1.1.0"
 
-scalaVersion := "2.12.20"
+val scala212 = "2.12.20"
+val scala213 = "2.13.16"
+
+scalaVersion := scala212
+crossScalaVersions := Seq(scala212, scala213)
 ThisBuild / version      := "1.1.0"
 libraryDependencies ++= Seq(
   "org.scorexfoundation" %% "sigma-state" % "6.0.2",

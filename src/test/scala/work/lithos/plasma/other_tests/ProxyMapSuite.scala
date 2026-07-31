@@ -15,7 +15,7 @@ import work.lithos.plasma.collections.ProxyPlasmaMap
 import work.lithos.plasma.other_tests.PlasmaMapLevelDBSuite.{TestLong, mockData}
 
 import java.util.logging.FileHandler
-import scala.jdk.CollectionConverters.seqAsJavaListConverter
+import scala.jdk.CollectionConverters._
 import scala.util.Try
 
 class ProxyMapSuite extends AnyFunSuite {

@@ -18,7 +18,7 @@ import work.lithos.plasma.collections.PlasmaMap
 
 import java.io.File
 import scala.collection.immutable
-import scala.jdk.CollectionConverters.seqAsJavaListConverter
+import scala.jdk.CollectionConverters._
 
 
 class PlasmaMapLevelDBSuite extends AnyFunSuite {
@@ -47,6 +47,7 @@ class PlasmaMapLevelDBSuite extends AnyFunSuite {
   }
 
   test("Place in box") {
+        requireErgoNode()
         val result = map.lookUp(mockData.head._1)
         println(Longs.toByteArray(mockData.head._1).length)
         println(s"Result: ${result}")
@@ -55,6 +56,7 @@ class PlasmaMapLevelDBSuite extends AnyFunSuite {
   }
 
     test("Spend box"){
+      requireErgoNode()
       val randomLongs = for(i <- 1L to 80L) yield i -> TestLong(i.toInt + 1)
       println(randomLongs + " - random int")
       val oldErgoValue = map.ergoValue

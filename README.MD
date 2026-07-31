@@ -12,6 +12,23 @@ To use Plasma-Toolkit in your project, add the following to your `build.sbt`
 libraryDependencies += "io.github.k-singh" %% "plasma-toolkit" % "1.1.0"
 ```
 
+The library cross-builds for Scala 2.12 and 2.13. Use `sbt +test` / `sbt +publishLocal` to build both.
+
+## Running tests against an Ergo node
+
+The transaction-building tests in `src/test/scala/work/lithos/plasma/other_tests` are opt-in and expect a
+reachable Ergo node.
+
+```bash
+ERGO_NODE_URL=http://127.0.0.1:9053/
+ERGO_NETWORK_TYPE=MAINNET # or TESTNET
+ERGO_NODE_API_KEY=your-node-api-key
+ERGO_EXPLORER_URL=https://api.ergoplatform.com # testnet: https://api-testnet.ergoplatform.com
+sbt test
+```
+
+If `ERGO_NODE_URL` is not set, the node-dependent tests are skipped and the rest of the suite runs offline.
+
 ## Details
 
 Creating and managing AVL Trees is greatly simplified when using the library. To create a normal,

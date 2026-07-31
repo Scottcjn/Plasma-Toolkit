@@ -15,7 +15,30 @@ import org.ergoplatform.appkit.scalaapi
 import scala.util.Random
 
 package object other_tests {
-  val ergoClient: ErgoClient = RestApiErgoClient.create("http://159.65.11.55:9053/", NetworkType.MAINNET, "", RestApiErgoClient.defaultMainnetExplorerUrl)
+  private def env(name: String): Option[String] =
+    sys.env.get(name).map(_.trim).filter(_.nonEmpty)
+
+  private def parseNetworkType(value: String): NetworkType =
+    value.trim.toUpperCase match {
+      case "MAINNET" => NetworkType.MAINNET
+      case "TESTNET" => NetworkType.TESTNET
+      case other => throw new IllegalArgumentException(s"Unsupported ERGO_NETWORK_TYPE '$other'")
+    }
+
+  val ergoNodeUrl: Option[String] = env("ERGO_NODE_URL")
+  val ergoNetworkType: NetworkType = env("ERGO_NETWORK_TYPE").map(parseNetworkType).getOrElse(NetworkType.MAINNET)
+  val ergoExplorerUrl: String =
+    env("ERGO_EXPLORER_URL").getOrElse(RestApiErgoClient.getDefaultExplorerUrl(ergoNetworkType))
+  val ergoNodeApiKey: String = env("ERGO_NODE_API_KEY").getOrElse("")
+
+  def requireErgoNode(): Unit =
+    org.scalatest.Assertions.assume(
+      ergoNodeUrl.isDefined,
+      "Set ERGO_NODE_URL to run Ergo integration tests that build or sign transactions"
+    )
+
+  lazy val ergoClient: ErgoClient =
+    RestApiErgoClient.create(ergoNodeUrl.get, ergoNetworkType, ergoNodeApiKey, ergoExplorerUrl)
   val creatorAddress: Address = Address.create("4MQyML64GnzMxZgm")
   val dummyTxId = "ce552663312afc2379a91f803c93e2b10b424f176fbc930055c10def2fd88a5d"
   val dummyToken = "f5cc03963b64d3542b8cea49d5436666a97f6a2d098b7d3b2220e824b5a91819"
@@ -23,6 +46,7 @@ package object other_tests {
   def logger: Logger = LoggerFactory.getLogger("AVLTests")
 
   def buildUserBox(value: Long): InputBox = {
+    requireErgoNode()
     ergoClient.execute{
       ctx =>
         val inputBox = ctx.newTxBuilder().outBoxBuilder()
@@ -35,6 +59,7 @@ package object other_tests {
   }
 
   def buildAVLBox(value: Long, key: Array[Byte], tree: ErgoValue[AvlTree], proof: ErgoValue[Coll[Byte]]): InputBox = {
+    requireErgoNode()
     ergoClient.execute{
       ctx =>
         val inputBox = ctx.newTxBuilder().outBoxBuilder()
@@ -48,7 +73,7 @@ package object other_tests {
   }
 
   def buildGetManyAVLBoxes(value: Long, keys: Seq[(Array[Byte], Array[Byte])], tree: ErgoValue[AvlTree], proof: ErgoValue[Coll[Byte]]): Seq[InputBox] = {
-
+    requireErgoNode()
     ergoClient.execute{
       ctx =>
         val ergoValue: ErgoValue[Coll[(Coll[Byte], Coll[Byte])]] =
@@ -118,6 +143,7 @@ package object other_tests {
   def getInputBoxes: Array[InputBox] = Array(buildUserBox(Parameters.OneErg * 122))
 
   def dummyProver: ErgoProver = {
+    requireErgoNode()
     ergoClient.execute{
       ctx =>
         val prover = ctx.newProverBuilder()
